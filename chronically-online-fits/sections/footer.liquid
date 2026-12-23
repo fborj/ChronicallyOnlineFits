@@ -1,39 +1,218 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
-  </div>
+{%- liquid
+  # Links with no destination yet show on draft themes so the layout can be checked, never on the live store.
+  assign show_empty = true
+  if theme.role == 'main'
+    assign show_empty = false
+  endif
+-%}
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+<footer class="cof cof-dark cof-footer full-width">
+  <div class="cof-wrap">
+    <div class="cof-footer__main">
+      <div class="cof-footer__brand">
+        <p class="cof-footer__logo"><span class="cof-big">Chronically</span> <span class="cof-ser">online</span></p>
+        <p class="cof-footer__tagline">Wear the joke. Skip the comments.</p>
+      </div>
 
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
-    {% endif %}
+      <nav class="cof-footer__nav" aria-label="Shop">
+        <h3>Shop</h3>
+        {%- if section.settings.menu != blank -%}
+          {%- for link in section.settings.menu.links -%}
+            <a class="cof-link" href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        {%- else -%}
+          <a class="cof-link" href="{{ routes.root_url }}#new">New in</a>
+          <a class="cof-link" href="{{ routes.root_url }}#moods">Shop by mood</a>
+          <a class="cof-link" href="{{ routes.root_url }}#late">Late night</a>
+        {%- endif -%}
+      </nav>
+
+      {%- capture help_links -%}
+        {%- if shop.shipping_policy.url != blank or show_empty -%}
+          <a class="cof-link" {% if shop.shipping_policy.url != blank %}href="{{ shop.shipping_policy.url }}"{% endif %}>Shipping</a>
+        {%- endif -%}
+        {%- if shop.refund_policy.url != blank or show_empty -%}
+          <a class="cof-link" {% if shop.refund_policy.url != blank %}href="{{ shop.refund_policy.url }}"{% endif %}>Returns</a>
+        {%- endif -%}
+        {%- if section.settings.size_guide != blank or show_empty -%}
+          <a class="cof-link" {% if section.settings.size_guide != blank %}href="{{ section.settings.size_guide }}"{% endif %}>Size guide</a>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- if help_links != blank -%}
+        <nav class="cof-footer__nav" aria-label="Help">
+          <h3>Help</h3>
+          {{ help_links }}
+        </nav>
+      {%- endif -%}
+
+      {%- form 'customer', id: 'crew', class: 'cof-signup' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="cof-mail">Get new drops by email</label>
+        <p class="cof-signup__text">One email per drop. You have enough unread ones.</p>
+        <div class="cof-signup__row">
+          <input id="cof-mail" type="email" name="contact[email]" required autocomplete="email" placeholder="you@example.com">
+          <button class="cof-btn cof-btn--lite" type="submit">Sign up</button>
+        </div>
+        <p class="cof-signup__status" role="status">
+          {%- if form.posted_successfully? -%}
+            You're on the list.
+          {%- elsif form.errors -%}
+            That didn't work. Check the address and try again.
+          {%- endif -%}
+        </p>
+      {%- endform -%}
+    </div>
+
+    <div class="cof-footer__legal">
+      <div>
+        {%- assign networks = 'Instagram,TikTok,Pinterest,YouTube' | split: ',' -%}
+        {%- for network in networks -%}
+          {%- assign setting_id = network | downcase -%}
+          {%- assign network_url = section.settings[setting_id] -%}
+          {%- if network_url != blank or show_empty -%}
+            <a class="cof-link" {% if network_url != blank %}href="{{ network_url }}"{% endif %}>{{ network }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div>
+        {%- if shop.privacy_policy.url != blank or show_empty -%}
+          <a class="cof-link" {% if shop.privacy_policy.url != blank %}href="{{ shop.privacy_policy.url }}"{% endif %}>Privacy</a>
+        {%- endif -%}
+        {%- if shop.terms_of_service.url != blank or show_empty -%}
+          <a class="cof-link" {% if shop.terms_of_service.url != blank %}href="{{ shop.terms_of_service.url }}"{% endif %}>Terms</a>
+        {%- endif -%}
+        <span>&copy; {{ 'now' | date: '%Y' }} Chronically Online Fits</span>
+      </div>
+    </div>
+
+    {%- if section.settings.show_payment_icons and shop.enabled_payment_types != empty -%}
+      <ul class="cof-footer__payment" aria-label="Payment methods">
+        {%- for type in shop.enabled_payment_types -%}
+          <li>{{ type | payment_type_svg_tag }}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
   </div>
 </footer>
 
 {% stylesheet %}
-  footer {
+  .cof-footer {
+    padding: 60px 0 26px;
+  }
+
+  .cof-footer__main {
     display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
+  }
+
+  .cof-footer__brand {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .cof-footer__logo .cof-big {
+    font-size: clamp(22px, 7vw, 30px);
+  }
+
+  .cof-footer__logo .cof-ser {
+    color: var(--cof-pink);
+    font-size: clamp(28px, 8.8vw, 38px);
+  }
+
+  .cof-footer .cof-footer__tagline {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .cof-footer__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cof-footer__nav h3,
+  .cof-signup label {
+    color: var(--cof-aqua);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .cof-footer .cof-footer__nav h3 {
+    margin-bottom: 4px;
+  }
+
+  .cof-signup {
+    flex: 1 1 min(100%, 320px);
+    min-width: 0;
+    max-width: 420px;
+  }
+
+  .cof-signup label {
+    display: block;
+  }
+
+  .cof-footer .cof-signup__text {
+    margin: 6px 0 14px;
+  }
+
+  .cof-signup__row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cof-signup__row input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 50px;
+    padding: 0 20px;
+    border: 2px solid #fff;
+    border-radius: 99px;
+    background: none;
+    color: #fff;
+  }
+
+  .cof-signup__row input::placeholder {
+    color: #c9c5e8;
+    opacity: 1;
+  }
+
+  .cof-signup__row .cof-btn {
+    padding: 0 22px;
+  }
+
+  .cof-footer .cof-signup__status {
+    display: block;
+    min-height: 1.5em;
+    margin-top: 10px;
+    color: var(--cof-yellow);
+  }
+
+  .cof-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 2rem;
+    gap: 4px 28px;
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid rgb(255 255 255 / 30%);
+    font-size: 15px;
   }
-  footer a {
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-  footer .footer__links,
-  footer .footer__payment {
+
+  .cof-footer__legal > div {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 26px;
+  }
+
+  .cof-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
   }
 {% endstylesheet %}
 
@@ -45,6 +224,36 @@
       "type": "link_list",
       "id": "menu",
       "label": "t:labels.menu"
+    },
+    {
+      "type": "url",
+      "id": "size_guide",
+      "label": "Size guide link"
+    },
+    {
+      "type": "header",
+      "content": "Social links",
+      "info": "Networks without a link are hidden on the live store."
+    },
+    {
+      "type": "url",
+      "id": "instagram",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "tiktok",
+      "label": "TikTok"
+    },
+    {
+      "type": "url",
+      "id": "pinterest",
+      "label": "Pinterest"
+    },
+    {
+      "type": "url",
+      "id": "youtube",
+      "label": "YouTube"
     },
     {
       "type": "checkbox",

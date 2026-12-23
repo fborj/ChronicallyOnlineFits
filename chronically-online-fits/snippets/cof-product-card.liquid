@@ -1,0 +1,122 @@
+{% doc %}
+  Renders a landing page product card with color swatches, a save button and add to cart.
+
+  Products whose only option is a color can be added straight from the card. Products with
+  another option, such as size, link to the product page so the shopper can choose it.
+
+  @param {product} product - The product to show
+  @param {number} index - Position in the grid, starting at 1. Sets the card background
+
+  @example
+  {% render 'cof-product-card', product: product, index: forloop.index %}
+{% enddoc %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign image = variant.featured_image | default: product.featured_image
+  assign color_option = nil
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'color' or option_name contains 'colour'
+      assign color_option = option
+      break
+    endif
+  endfor
+
+  assign even_card = index | modulo: 2
+  assign needs_choice = false
+  if product.options.size > 1
+    assign needs_choice = true
+  elsif color_option == nil and product.variants.size > 1
+    assign needs_choice = true
+  endif
+-%}
+
+<article class="cof-card" data-cof-card>
+  <a
+    class="cof-card__media cof-zoom{% if even_card == 0 %} cof-card__media--pink{% endif %}"
+    href="{{ variant.url | default: product.url }}"
+    tabindex="-1"
+    aria-hidden="true"
+    data-cof-link
+  >
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1000
+        | image_tag: alt: image.alt, loading: 'lazy', sizes: '(max-width: 760px) 90vw, (max-width: 960px) 45vw, 460px', data-cof-image: ''
+      }}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag }}
+    {%- endif -%}
+  </a>
+
+  <div class="cof-card__title">
+    <h3><a href="{{ variant.url | default: product.url }}" data-cof-link>{{ product.title | escape }}</a></h3>
+    <button class="cof-icon" type="button" aria-label="Save {{ product.title | escape }}" aria-pressed="false" data-cof-save="{{ product.id }}">
+      {%- render 'cof-heart' -%}
+    </button>
+  </div>
+
+  <div class="cof-card__buy">
+    <span class="cof-card__price" data-cof-price>{{ variant.price | money }}</span>
+
+    {%- if color_option != nil -%}
+      <div class="cof-swatches" role="group" aria-label="{{ color_option.name | escape }}">
+        {%- for value in color_option.values -%}
+          {%- liquid
+            assign swatch_name = value.name | downcase
+            case swatch_name
+              when 'pink'
+                assign fallback_color = '#ff6cbd'
+              when 'butter'
+                assign fallback_color = '#fff0a0'
+              when 'aqua'
+                assign fallback_color = '#9deff0'
+              when 'navy'
+                assign fallback_color = '#14113d'
+              when 'white'
+                assign fallback_color = '#ffffff'
+              when 'black', 'gray', 'grey', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'beige', 'lavender'
+                assign fallback_color = swatch_name
+              else
+                assign fallback_color = '#c9c5e8'
+            endcase
+            assign value_image = value.variant.featured_image | default: product.featured_image
+          -%}
+          <button
+            class="cof-swatch"
+            type="button"
+            aria-label="{{ value.name | escape }}"
+            title="{{ value.name | escape }}"
+            aria-pressed="{{ value.selected }}"
+            data-cof-swatch
+            data-variant="{{ value.variant.id }}"
+            data-url="{{ value.variant.url }}"
+            data-price="{{ value.variant.price | money | strip_html | escape }}"
+            data-available="{{ value.variant.available }}"
+            {% if value_image != blank %}
+              data-image="{{ value_image | image_url: width: 1000 }}"
+              data-alt="{{ value_image.alt | escape }}"
+            {% endif %}
+          >
+            <span style="--swatch: {{ value.swatch.color | default: fallback_color }}"></span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if needs_choice -%}
+      <a class="cof-btn cof-card__add" href="{{ variant.url | default: product.url }}" data-cof-link>Choose options</a>
+    {%- else -%}
+      <form method="post" action="{{ routes.cart_add_url }}" data-cof-add data-cart-url="{{ routes.cart_url }}">
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button class="cof-btn cof-card__add" type="submit" {% unless variant.available %}disabled{% endunless %}>
+          {%- if variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+        </button>
+      </form>
+    {%- endif -%}
+  </div>
+  <p class="cof-card__status" role="status"></p>
+</article>

@@ -1,0 +1,161 @@
+/** Shared Chronically Online Fits styles, used by the header, landing page and footer. */
+:root {
+  --cof-ink: #14113d;
+  --cof-blue: #2b2bd9;
+  --cof-page: #fff5fa;
+  --cof-hot: #ff5cb8;
+  --cof-pink: #ff8fd0;
+  --cof-yellow: #fff0a0;
+  --cof-aqua: #5fe3e8;
+  --cof-sky: #58c9ee;
+  --cof-gutter: clamp(20px, 4vw, 56px);
+}
+
+.cof {
+  overflow-x: clip;
+  background: var(--cof-page);
+  color: var(--cof-ink);
+  font-family: Archivo, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.cof-dark {
+  background: var(--cof-ink);
+  color: #fff;
+}
+
+.cof-wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--cof-gutter);
+}
+
+/* :where() keeps this reset weaker than the button and link classes below. */
+:where(.cof a) {
+  color: inherit;
+}
+
+.cof :focus-visible {
+  outline: 3px solid var(--cof-blue);
+  outline-offset: 3px;
+}
+
+.cof .cof-dark :focus-visible,
+.cof.cof-dark :focus-visible {
+  outline-color: var(--cof-yellow);
+}
+
+.cof-big {
+  font-family: Archivo, sans-serif;
+  font-weight: 900;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.93;
+}
+
+.cof-ser {
+  font-family: 'Bodoni Moda', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-variation-settings: 'opsz' 30;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: none;
+}
+
+.cof-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cof-ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, transform 0.1s;
+}
+
+.cof-btn:hover {
+  background: var(--cof-blue);
+}
+
+.cof-btn:active {
+  transform: translateY(2px);
+}
+
+.cof-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cof-btn--lite {
+  background: var(--cof-page);
+  color: var(--cof-ink);
+}
+
+.cof-btn--lite:hover {
+  background: var(--cof-yellow);
+}
+
+.cof-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.72em) / 0 2px no-repeat;
+  text-decoration: none;
+  transition: background-size 0.22s;
+}
+
+.cof-link:hover {
+  background-size: 100% 2px;
+}
+
+.cof-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.cof-icon:hover {
+  background: rgb(255 92 184 / 22%);
+}
+
+.cof-icon svg {
+  fill: none;
+  stroke: currentColor;
+}
+
+.cof-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cof-btn,
+  .cof-link {
+    transition: none;
+  }
+}

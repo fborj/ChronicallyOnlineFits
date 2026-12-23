@@ -1,0 +1,72 @@
+{% doc %}
+  Renders a drawn sample tee for draft themes, so the product grid can be previewed before
+  a collection is chosen. It can't be bought and is never shown on the live store.
+
+  @param {string} joke - Which tee to draw: 'grass' or 'haha'
+
+  @example
+  {% render 'cof-sample-card', joke: 'grass' %}
+{% enddoc %}
+
+{%- liquid
+  if joke == 'grass'
+    assign name = 'Touch Grass tee'
+    assign colors = 'Pink:#ff6cbd,Butter:#fff0a0,White:#ffffff' | split: ','
+  else
+    assign name = 'Haha Nice tee'
+    assign colors = 'Aqua:#9deff0,Pink:#ff9fd2,Butter:#fff0a0' | split: ','
+  endif
+  assign first_color = colors.first | split: ':' | last
+-%}
+
+<article class="cof-card" data-cof-card>
+  <div class="cof-card__media cof-zoom{% if joke != 'grass' %} cof-card__media--pink{% endif %}">
+    <svg class="cof-sample" viewBox="0 0 400 385" role="img" aria-label="Drawing of the {{ name }}" style="--tee: {{ first_color }}" data-cof-sample>
+      <path class="cof-sample__tee" d="M138 28 52 62C38 68 30 78 26 92L6 160l66 24 16-34v196c0 8 6 13 14 13h196c8 0 14-5 14-13V150l16 34 66-24-20-68c-4-14-12-24-26-30l-86-34c-12 20-33 31-62 31s-50-11-62-31Z"/>
+      <path d="M138 28c12 20 33 31 62 31s50-11 62-31M126 33c15 26 40 40 74 40s59-14 74-40M88 150v-32M312 150v-32"/>
+      {%- if joke == 'grass' -%}
+        <g>
+          <path fill="#f1edf7" d="M122 128h156v112H122z"/>
+          <path fill="#ff5cb8" d="M122 128h156v24H122z"/>
+          <path fill="#fff" d="M136 200h58v26h-58zM206 200h58v26h-58z"/>
+        </g>
+        <g class="cof-sample__text">
+          <text x="130" y="145" font-size="13">outside.exe</text>
+          <text x="264" y="145" font-size="13">x</text>
+          <text x="200" y="183" font-size="18" text-anchor="middle">Touch grass?</text>
+          <text x="165" y="218" font-size="14" text-anchor="middle">Later</text>
+          <text x="235" y="218" font-size="14" text-anchor="middle">Later</text>
+        </g>
+      {%- else -%}
+        <rect x="112" y="124" width="138" height="38" rx="19" fill="#fff"/>
+        <rect x="186" y="174" width="102" height="38" rx="19" fill="#2b2bd9"/>
+        <g class="cof-sample__text cof-sample__text--chat">
+          <text x="181" y="148" font-size="14" text-anchor="middle">we need to talk</text>
+          <text x="237" y="198" font-size="14" text-anchor="middle" style="fill: #fff">haha nice</text>
+          <text x="286" y="231" font-size="12" text-anchor="end">Seen 2:14 AM</text>
+        </g>
+      {%- endif -%}
+    </svg>
+  </div>
+
+  <div class="cof-card__title">
+    <h3>{{ name }}</h3>
+    <button class="cof-icon" type="button" aria-label="Save {{ name }}" aria-pressed="false" data-cof-save="sample-{{ joke }}">
+      {%- render 'cof-heart' -%}
+    </button>
+  </div>
+
+  <div class="cof-card__buy">
+    <span class="cof-card__price">$32</span>
+    <div class="cof-swatches" role="group" aria-label="Color">
+      {%- for color in colors -%}
+        {%- assign parts = color | split: ':' -%}
+        <button class="cof-swatch" type="button" aria-label="{{ parts.first }}" aria-pressed="{{ forloop.first }}" data-cof-swatch data-tee="{{ parts.last }}">
+          <span style="--swatch: {{ parts.last }}"></span>
+        </button>
+      {%- endfor -%}
+    </div>
+    <button class="cof-btn cof-card__add" type="button" data-cof-sample-add>Add to cart</button>
+  </div>
+  <p class="cof-card__status" role="status"></p>
+</article>

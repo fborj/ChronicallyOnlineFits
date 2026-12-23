@@ -1,61 +1,197 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+{%- capture nav_links -%}
+  {%- if section.settings.menu != blank -%}
+    {%- for link in section.settings.menu.links -%}
+      <a class="cof-link" href="{{ link.url }}">{{ link.title | escape }}</a>
+    {%- endfor -%}
+  {%- else -%}
+    <a class="cof-link" href="{{ routes.root_url }}#new">New in</a>
+    <a class="cof-link" href="{{ routes.root_url }}#moods">Shop by mood</a>
+    <a class="cof-link" href="{{ routes.root_url }}#late">Late night</a>
+    <a class="cof-link" href="#crew">Newsletter</a>
+  {%- endif -%}
+{%- endcapture -%}
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+<div class="cof cof-top full-width">
+  {%- if section.settings.announcement != blank -%}
+    <p class="cof-announcement cof-dark">{{ section.settings.announcement }}</p>
+  {%- endif -%}
 
-  <div class="header__icons">
-    {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
-    {% endif %}
-
-    <a href="{{ routes.cart_url }}">
-      {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
-      {% endif %}
-
-      {{ 'icon-cart.svg' | inline_asset_content }}
+  <header class="cof-header cof-wrap">
+    <a class="cof-logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}, home">
+      <span class="cof-big">Chronically</span><span class="cof-ser">online</span>
     </a>
-  </div>
-</header>
+
+    <nav class="cof-nav" aria-label="Main">{{ nav_links }}</nav>
+
+    <div class="cof-header__tools">
+      <a class="cof-icon cof-header__search" href="{{ routes.search_url }}" aria-label="Search tees">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+      </a>
+      <a class="cof-icon" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %}" data-cof-cart>
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l1 13H4z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        <span class="cof-header__count" aria-hidden="true" data-cof-cart-count>{{ cart.item_count }}</span>
+      </a>
+      <button class="cof-icon cof-header__menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="cof-mobile-nav" data-cof-menu>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h18M3 16h18"/></svg>
+      </button>
+    </div>
+
+    <nav class="cof-mobile-nav" id="cof-mobile-nav" aria-label="Mobile" hidden>{{ nav_links }}</nav>
+  </header>
+</div>
 
 {% stylesheet %}
-  header {
-    height: 5rem;
+  /* Keeps the open mobile menu above the page content. */
+  .cof-header-section {
+    z-index: 5;
+  }
+
+  /* The mobile menu hangs below the header, so it must not be clipped. */
+  .cof-top {
+    overflow: visible;
+  }
+
+  .cof-top .cof-announcement {
+    padding: 9px 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cof-announcement a {
+    color: var(--cof-yellow);
+  }
+
+  .cof-header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    height: 72px;
   }
-  header a {
-    position: relative;
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-  header a sup {
-    position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
-  }
-  header svg {
-    width: 2rem;
-  }
-  header .header__menu,
-  header .header__icons {
+
+  .cof-logo {
     display: flex;
-    gap: 1rem;
+    align-items: baseline;
+    gap: 5px;
+    min-height: 44px;
+    padding-top: 7px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cof-logo .cof-big {
+    font-size: clamp(16px, 5vw, 21px);
+  }
+
+  .cof-logo .cof-ser {
+    color: var(--cof-blue);
+    font-size: clamp(20px, 6.2vw, 26px);
+  }
+
+  .cof-nav {
+    display: flex;
+    gap: 34px;
+    font-weight: 600;
+  }
+
+  .cof-header__tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: -10px;
+  }
+
+  .cof-header__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--cof-hot);
+    color: var(--cof-ink);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 19px;
+    text-align: center;
+  }
+
+  .cof-header__menu,
+  .cof-mobile-nav {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .cof-nav {
+      display: none;
+    }
+
+    .cof-header__menu {
+      display: grid;
+    }
+
+    .cof-mobile-nav:not([hidden]) {
+      position: absolute;
+      top: 72px;
+      right: 0;
+      left: 0;
+      display: grid;
+      gap: 4px;
+      padding: 12px 20px 24px;
+      border-bottom: 3px solid var(--cof-ink);
+      background: var(--cof-page);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .cof-mobile-nav .cof-link {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cof-header__search {
+      display: none;
+    }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', (event) => {
+    const button = document.querySelector('[data-cof-menu]');
+    const nav = document.getElementById('cof-mobile-nav');
+    if (!button || !nav) return;
+
+    const toggled = button.contains(event.target);
+    if (!toggled && nav.contains(event.target) && !event.target.closest('a')) return;
+
+    const open = toggled && nav.hidden;
+    nav.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const button = document.querySelector('[data-cof-menu][aria-expanded="true"]');
+    if (event.key !== 'Escape' || !button) return;
+    button.click();
+    button.focus();
+  });
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.header",
+  "class": "cof-header-section",
   "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "announcement",
+      "label": "Announcement",
+      "default": "New drop: the <a href=\"/#moods\">Skill Issue tee</a> is up"
+    },
     {
       "type": "link_list",
       "id": "menu",
